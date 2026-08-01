@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART Goal Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #loginPage, #dashboard {
+            width: 90%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        h1 {
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+        input[type="text"], input[type="password"], input[type="checkbox"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            margin: 10px 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .delete-btn {
+            background: linear-gradient(45deg, #ff4757, #ff3838);
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .delete-btn:hover {
+            transform: scale(1.1);
+        }
+        #dashboard header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        #dashboard h1 {
+            margin: 0;
+            color: #4a5568;
+            font-size: 24px;
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        nav button {
+            background: linear-gradient(45deg, #a8e6cf, #ffd93d);
+            margin: 5px;
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+        section {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        section h2 {
+            color: #4a5568;
+            text-align: center;
+        }
+        #goalsList {
+            list-style: none;
+            padding: 0;
+        }
+        #goalsList li {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #f7fafc;
+            margin: 10px 0;
+            border-radius: 10px;
+            justify-content: space-between;
+        }
+        #newGoalInput {
+            width: 70%;
+            display: inline-block;
+        }
+        #addGoalBtn {
+            width: 25%;
+            display: inline-block;
+        }
+        .calendar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        .day {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .day.completed {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+        }
+        #streakCount {
+            color: #ff6b6b;
+            font-size: 2em;
+            font-weight: 600;
+        }
+        small {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+        @media (max-width: 600px) {
+            #loginPage, #dashboard {
+                width: 95%;
+                padding: 20px;
+            }
+            nav {
+                flex-direction: column;
+            }
+            nav button {
+                width: 100%;
+                margin: 5px 0;
+            }
+            .calendar {
+                gap: 5px;
+            }
+            .day {
+                width: 35px;
+                height: 35px;
+                font-size: 11px;
+            }
+            #newGoalInput, #addGoalBtn {
+                width: 100%;
+                display: block;
+                margin: 5px 0;
+            }
+            #goalsList li {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .delete-btn {
+                margin-left: 0;
+                margin-top: 10px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginPage">
+        <h1>SMART Goal Tracker</h1>
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="Enter your username" required>
+            <input type="password" id="password" placeholder="Enter your password" required>
+            <button type="submit">Login</button>
+            <p style="font-size: 12px; color: #a0aec0;">Any username and password will work. Data is saved per user!</p>
+        </form>
+    </div>
+
+    <div id="dashboard" style="display: none;">
+        <header>
+            <h1>Dashboard</h1>
+            <button id="logout">Logout</button>
+        </header>
+        <nav>
+            <button onclick="showSection('profile')">Profile</button>
+            <button onclick="showSection('progress')">Track Progress</button>
+            <button onclick="showSection('goals')">Goals</button>
+            <button onclick="showSection('streaks')">Streaks</button>
+        </nav>
+
+        <section id="profile" style="display: none;">
+            <h2>View Profile</h2>
+            <p>Welcome, <span id="userName"></span>!</p>
+            <p>This is your SMART Goal Tracker profile. Track your progress and stay motivated!</p>
+        </section>
+
+        <section id="progress" style="display: none;">
+            <h2>Track Progress (Last 30 Days)</h2>
+            <div id="calendar" class="calendar"></div>
+        </section>
+
+        <section id="goals" style="display: none;">
+            <h2>Add & Manage Goals</h2>
+            <input type="text" id="newGoalInput" placeholder="Enter a new SMART goal (e.g., Run 5km daily)">
+            <button id="addGoalBtn" onclick="addGoal()">Add Goal</button>
+            <ul id="goalsList"></ul>
+        </section>
+
+        <section id="streaks" style="display: none;">
+            <h2>Streaks</h2>
+            <p>Current Streak: <span id="streakCount">0</span> days</p>
+            <p>Build your streak by marking goals as completed daily! Use the Goals section to update.</p>
+        </section>
+    </div>
+
+    <script>
+        let goals = [];
+        let currentUser  = '';
+
+        // Save goals to localStorage for current user
+        function saveGoals() {
+            if (currentUser ) {
+                localStorage.setItem(`goals_${currentUser }`, JSON.stringify(goals));
+            }
+        }
+
+        // Load goals from localStorage for current user
+        function loadGoals() {
+            if (currentUser ) {
+                goals = JSON.parse(localStorage.getItem(`goals_${currentUser }`)) || [];
+            }
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            if (username && password) {
+                currentUser  = username;
+                loadGoals(); // Load user's data
+                document.getElementById('userName').textContent = username;
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                showSection('goals');
+                renderGoals();
+            } else {
+                alert('Please enter both username and password.');
+            }
+        });
+
+        // Logout
+        document.getElementById('logout').addEventListener('click', function() {
+            saveGoals(); // Save before logout
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'block';
+            document.getElementById('loginForm').reset();
+            currentUser  = '';
+            goals = [];
+        });
+
+        // Show section
+        function showSection(sectionId) {
+            const sections = ['profile', 'progress', 'goals', 'streaks'];
+            sections.forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'block';
+            if (sectionId === 'progress') renderProgress();
+            if (sectionId === 'goals') renderGoals();
+            if (sectionId === 'streaks') updateStreak();
+        }
+
+        // Add Goal
+        function addGoal() {
+            const input = document.getElementById('newGoalInput');
+            const name = input.value.trim();
+            if (name) {
+                const id = Date.now();
+                goals.push({ id, name, completions: [] });
+                saveGoals();
+                input.value = '';
+                renderGoals();
+            }
+        }
+
+        // Delete Goal
+        function deleteGoal(id) {
+            if (confirm('Are you sure you want to delete this goal? This will remove its progress too.')) {
+                goals = goals.filter(g => g.id !== id);
+                saveGoals();
+                renderGoals();
+            }
+        }
+
+        // Render Goals
+        function renderGoals() {
+            const list = document.getElementById('goalsList');
+            const today = new Date().toISOString().split('T')[0];
+            list.innerHTML = '';
+            goals.forEach(goal => {
+                const li = document.createElement('li');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `goal-${goal.id}`;
+                checkbox.checked = goal.completions.includes(today);
+                checkbox.onchange = () => completeGoal(goal.id, checkbox.checked);
+                const label = document.createElement('label');
+                label.htmlFor = checkbox.id;
+                label.textContent = goal.name;
+                const small = document.createElement('small');
+                const lastDate = goal.completions.length > 0 ? goal.completions[goal.completions.length - 1] : 'Never';
+                small.textContent = `Last: ${lastDate}`;
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.onclick = () => deleteGoal(goal.id);
+                li.appendChild(checkbox);
+                li.appendChild(label);
+                li.appendChild(small);
+                li.appendChild(deleteBtn);
+                list.appendChild(li);
+            });
+        }
+
+        // Complete Goal
+        function completeGoal(id, checked) {
+            const goal = goals.find(g => g.id === id);
+            const today = new Date().toISOString().split('T')[0];
+            if (checked && !goal.completions.includes(today)) {
+                goal.completions.push(today);
+            } else if (!checked) {
+                goal.completions = goal.completions.filter(d => d !== today);
+            }
+            saveGoals();
+            renderGoals();
+            updateStreak(); // Update if streaks visible
+        }
+
+        // Render Progress
+        function renderProgress() {
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+            const allCompletions = new Set();
+            goals.forEach(g => g.completions.forEach(d => allCompletions.add(d)));
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayDiv = document.createElement('div');
+                dayDiv.className = `day ${allCompletions.has(dateStr) ? 'completed' : ''}`;
+                dayDiv.textContent = date.getDate();
+                calendar.appendChild(dayDiv);
+            }
+        }
+
+        // Calculate Streak
+        function calculateStreak() {
+            const allCompletions = new Set();
+            goals.forEach(g => g.completions.forEach(d => allCompletions.add(d)));
+            let streak = 0;
+            let current = new Date();
+            while (streak < 365) { // Prevent infinite loop
+                const dateStr = current.toISOString().split('T')[0];
+                if (allCompletions.has(dateStr)) {
+                    streak++;
+                    current.setDate(current.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        // Update Streak Display
+        function updateStreak() {
+            document.getElementById('streakCount').textContent = calculateStreak();
+        }
+
+        // Enter key for add goal
+        document.getElementById('newGoalInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addGoal();
+        });
+    </script>
+</body>
+</html>
